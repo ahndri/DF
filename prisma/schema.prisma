@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         Int       @id @default(autoincrement())
+  username   String    @unique
+  password   String
+  role       String    @default("USER") // ADMIN or USER
+  officeName String?   // Used if role is USER
+  createdAt  DateTime  @default(now())
+  requests   Request[]
+}
+
+model Request {
+  id            Int        @id @default(autoincrement())
+  date          DateTime
+  officeName    String
+  email         String
+  phone         String
+  picName       String
+  caseName      String
+  requestedData String
+  letterFileUrl String
+  status        String     @default("PENDING") // PENDING, APPROVED, REJECTED
+  adminNote     String?
+  userId        Int
+  user          User       @relation(fields: [userId], references: [id])
+  createdAt     DateTime   @default(now())
+  evidences     Evidence[]
+}
+
+model Evidence {
+  id           Int      @id @default(autoincrement())
+  type         String   // Handphone / Laptop / Tablet / Harddisk / Flashdisk
+  modelName    String
+  color        String
+  imei1        String?
+  imei2        String?
+  condition    String
+  completeness String
+  photoUrl     String
+  requestId    Int
+  request      Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+}
